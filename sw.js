@@ -3,7 +3,7 @@
  * La lista non passa di qui: la conserva Firebase (vedi deposito.js).
  * A ogni modifica dei file: alza VERSIONE e, se ne aggiungi o togli, aggiorna FILE.
  */
-const VERSIONE = '2';
+const VERSIONE = '3';
 const CACHE = `lista-spesa-v${VERSIONE}`;
 const FILE = [
     './',
