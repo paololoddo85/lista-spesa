@@ -18,6 +18,14 @@ L'app è collegata al progetto Firebase `lista-spesa-16efe` (`config.js`).
 
 I valori di `firebaseConfig` non sono segreti. Le password sì: non vanno mai scritte qui.
 
+## Altre liste
+
+Con **+ Nuova lista** si crea una lista con prodotti sempre uguali, per esempio "Palestra": si spuntano e, la volta dopo,
+**Ricomincia** li rimette tutti da prendere.
+
+Se le regole di Firestore sono state pubblicate prima che ci fossero le altre liste, vanno aggiornate: ripeti il punto 4
+qui sopra con il nuovo `firestore.rules`. Finché non lo fai la spesa funziona come sempre, ma non si possono creare liste.
+
 ## Metterla sul telefono
 
 - **iPhone**: apri l'indirizzo in Safari → Condividi → "Aggiungi alla schermata Home". Poi entra dall'icona.

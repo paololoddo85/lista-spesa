@@ -18,7 +18,9 @@
 | `vendor/` | Firebase JS SDK 13.5.1, versioni `compat` del pacchetto npm |
 
 Dati in Firestore: `liste/casa/voci/{id}` `{ nome, quantita, reparto, preso, creato, presoIl }` e
-`liste/casa/abituali/{id}` `{ nome, reparto, volte }`. L'id nasce dal nome (`chiave`), così due aggiunte uguali
+`liste/casa/abituali/{id}` `{ nome, reparto, volte }`. Le altre liste (es. "Palestra"), con prodotti che restano sempre:
+`liste/casa/elenchi/{id}` `{ nome, creato }` e `liste/casa/fisse/{elenco}_{id}`, come `voci` più `lista` (id dell'elenco).
+Se aggiungi una raccolta, il proprietario deve ripubblicare le regole nella console. L'id nasce dal nome (`chiave`), così due aggiunte uguali
 dai due telefoni diventano una voce sola.
 
 ## Prove
