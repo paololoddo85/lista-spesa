@@ -21,6 +21,7 @@ const attesi = {
     'Mele': 'frutta', 'Succo di mela': 'bevande', 'Latte di mandorla': 'frigo', 'Pesce spada': 'carne', 'Pesche': 'frutta',
     'Pasta': 'dispensa', 'Pasta sfoglia': 'frigo', 'Burro di arachidi': 'colazione', 'Carta igienica': 'casa', 'Crema per le mani': 'igiene',
     'Spinaci surgelati': 'surgelati', 'Cibo per gatti': 'animali', 'Caffè': 'colazione', 'Uova': 'frigo', 'Zucchine': 'frutta', 'Olio di semi': 'dispensa',
+    'Cicles': 'colazione', 'Barrette proteiche': 'colazione', 'Barretta ai cereali': 'colazione', 'Bevanda energizzante': 'bevande',
     'Regalo per Anna': 'altro'
 };
 for (const [nome, reparto] of Object.entries(attesi)) assert.strictEqual(indovinaReparto(nome, REPARTI), reparto, nome);
