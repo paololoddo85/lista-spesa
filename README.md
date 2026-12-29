@@ -3,7 +3,7 @@
 La lista della spesa di casa, uguale su due telefoni (iPhone e Android).
 Indirizzo: https://paololoddo85.github.io/lista-spesa/
 
-Finché `config.js` è vuoto l'app funziona **in prova**: la lista resta solo sul telefono che la usa.
+L'app è collegata al progetto Firebase `lista-spesa-16efe` (`config.js`).
 
 ## Collegarla a Firebase (una volta sola)
 
