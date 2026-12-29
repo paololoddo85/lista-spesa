@@ -7,6 +7,7 @@
 
     const { chiave, leggiProdotti, indovinaReparto, suggerimenti } = window.LISTA_LOGICA;
     const REPARTI = window.LISTA_REPARTI;
+    const { figura, riempiSacchetto } = window.LISTA_FIGURE;
     const deposito = window.LISTA_DEPOSITO;
     const $ = (id) => document.getElementById(id);
     const mostra = (id, si) => { $(id).hidden = !si; };
@@ -15,6 +16,7 @@
     let abituali = [];
     let inAttesa = false;
     let smetti = null;      // smette di ascoltare la lista (all'uscita)
+    let nelSacchetto = null; // id già presi all'ultimo disegno: solo i nuovi cadono nel sacchetto
     let inModifica = null;  // id della voce aperta nella finestra
 
     const crea = (tag, classe, testo) => {
@@ -74,20 +76,32 @@
             corsia.dataset.reparto = reparto.id;
             const elenco = crea('ul');
             elenco.append(...qui.map(disegnaVoce));
-            corsia.append(crea('h2', '', reparto.nome), elenco);
+            const cartello = crea('h2', '', reparto.nome);
+            cartello.append(figura(reparto.id));
+            corsia.append(cartello, elenco);
             return [corsia];
         }));
         $('voci-prese').replaceChildren(...presi.map(disegnaVoce));
         mostra('presi', presi.length > 0);
         mostra('vuota', daPrendere.length === 0);
+        $('titolo-vuota').textContent = presi.length ? 'Preso tutto!' : 'Non manca niente';
+        disegnaSacchetto(presi);
         disegnaSuggeriti();
         disegnaStato();
     }
 
+    function disegnaSacchetto(presi) {
+        const nuovi = new Set(nelSacchetto ? presi.map(v => v.id).filter(id => !nelSacchetto.has(id)) : []);
+        const cambiato = !nelSacchetto || nuovi.size > 0 || nelSacchetto.size !== presi.length;
+        nelSacchetto = new Set(presi.map(v => v.id));
+        if (cambiato) riempiSacchetto($('sacchetto'), presi, nuovi); // altrimenti si interromperebbe la caduta
+    }
+
     function disegnaSuggeriti() {
         $('suggeriti').replaceChildren(...suggerimenti(abituali, voci, $('nuovo').value, 12).map(a => {
-            const b = crea('button', '', a.nome);
+            const b = crea('button');
             b.type = 'button';
+            b.append(figura(a.reparto), crea('span', '', a.nome));
             b.addEventListener('click', () => {
                 $('nuovo').value = '';
                 aggiungi([{ nome: a.nome, quantita: '' }]);
@@ -203,9 +217,16 @@
     });
 
     // ---------- Avvio e accesso ----------
+    $('figure-vuota').append(...['pane', 'frutta', 'frigo'].map(figura));
+    riempiSacchetto($('sacchetto'), [], new Set());
+
     function schermata(quale) {
         ['attesa', 'accesso', 'blocco', 'lista'].forEach(id => mostra(id, id === quale));
-        if (quale !== 'lista') $('stato').textContent = '';
+        if (quale === 'lista') return;
+        $('stato').textContent = quale === 'accesso' ? 'Una sola lista, su tutti e due i telefoni' : '';
+        nelSacchetto = null;
+        const esempi = quale === 'accesso' ? ['pane', 'frutta', 'bevande', 'frigo', 'carne'] : [];
+        riempiSacchetto($('sacchetto'), esempi.map(r => ({ id: r, reparto: r })), new Set());
     }
 
     function ascolta() {

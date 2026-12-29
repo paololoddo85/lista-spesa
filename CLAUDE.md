@@ -13,6 +13,7 @@
 | `config.js` | collegamento a Firebase; `null` = prova su un telefono solo |
 | `deposito.js` | dove sta la lista: Firebase o locale, con le stesse funzioni |
 | `logica.js`, `reparti.js` | lettura dei prodotti, riconoscimento del reparto, suggerimenti |
+| `figure.js` | disegni dei reparti e sacchetto della testata (SVG fissi) |
 | `app.js` | pagina, accesso, aggiornamenti |
 | `vendor/` | Firebase JS SDK 13.5.1, versioni `compat` del pacchetto npm |
 
