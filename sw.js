@@ -11,6 +11,7 @@ const FILE = [
     'stile.css',
     'config.js',
     'reparti.js',
+    'figure.js',
     'logica.js',
     'deposito.js',
     'app.js',

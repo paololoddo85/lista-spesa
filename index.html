@@ -15,11 +15,13 @@
 </head>
 <body>
     <header class="testata">
-        <div class="riga-titolo">
-            <h1>Lista della spesa</h1>
-            <button type="button" id="esci" class="esci" hidden>Esci</button>
+        <div class="interno">
+            <div class="titoli">
+                <h1>Lista della spesa</h1>
+                <p id="stato" class="stato" role="status"></p>
+            </div>
+            <svg id="sacchetto" class="sacchetto" viewBox="0 0 120 116" aria-hidden="true"></svg>
         </div>
-        <p id="stato" class="stato" role="status"></p>
     </header>
 
     <main>
@@ -45,7 +47,11 @@
                 <button type="submit" class="principale">Aggiungi</button>
                 <div id="suggeriti" class="suggeriti" role="group" aria-label="Prodotti che comprate spesso"></div>
             </form>
-            <p id="vuota" class="vuota" hidden>Non manca niente. Scrivi qui sopra cosa comprare: puoi mettere più prodotti separati da virgole.</p>
+            <div id="vuota" class="vuota" hidden>
+                <div id="figure-vuota" class="figure-vuota"></div>
+                <h2 id="titolo-vuota"></h2>
+                <p>Scrivi qui sopra cosa comprare: puoi mettere più prodotti separati da virgole.</p>
+            </div>
             <div id="corsie"></div>
             <section id="presi" class="presi" aria-labelledby="titolo-presi" hidden>
                 <div class="riga-presi">
@@ -55,6 +61,7 @@
                 <ul id="voci-prese"></ul>
             </section>
         </div>
+        <button type="button" id="esci" class="testuale esci" hidden>Esci dall’account</button>
     </main>
 
     <dialog id="modifica" aria-labelledby="titolo-modifica">
@@ -83,6 +90,7 @@
     <script src="vendor/firebase-auth-compat.js"></script>
     <script src="vendor/firebase-firestore-compat.js"></script>
     <script src="reparti.js"></script>
+    <script src="figure.js"></script>
     <script src="logica.js"></script>
     <script src="deposito.js"></script>
     <script src="app.js"></script>
