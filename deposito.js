@@ -3,7 +3,9 @@
  *   - Firebase, quando config.js è compilato: lista condivisa e sincronizzata;
  *   - locale, finché config.js è vuoto: lista solo su questo telefono, per provare l'app.
  *
- *   ascolta({ alleVoci(voci), agliAbituali(prodotti), alloStato({ inAttesa }), allErrore(codice) }) → smetti()
+ *   ascolta({ alleVoci(voci), agliAbituali(prodotti), agliElenchi(liste), alleFisse(voci),
+ *             alloStato({ inAttesa }), allErrore(codice) }) → smetti()
+ * Codice 'liste-chiuse': le regole pubblicate non comprendono ancora le altre liste; la spesa funziona lo stesso.
  *   scrivi([{ raccolta, id, azione: 'metti' | 'cambia' | 'togli', dati }])   tutte insieme o nessuna
  *
  * Solo Firebase: alCambioUtente(f), entra(email, password), recupera(email), esci().
@@ -11,7 +13,7 @@
 (function () {
     'use strict';
 
-    const RACCOLTE = ['voci', 'abituali'];
+    const RACCOLTE = ['voci', 'abituali', 'elenchi', 'fisse'];
 
     function depositoLocale() {
         // Il dominio è condiviso con gli altri siti dello stesso account: serve un prefisso
@@ -24,6 +26,8 @@
             if (!ascoltatori) return;
             const elenco = (r) => Object.entries(leggi(r)).map(([id, dati]) => ({ ...dati, id }));
             ascoltatori.agliAbituali(elenco('abituali'));
+            ascoltatori.agliElenchi(elenco('elenchi'));
+            ascoltatori.alleFisse(elenco('fisse'));
             ascoltatori.alleVoci(elenco('voci'));
         }
         window.addEventListener('storage', avvisa);
@@ -75,19 +79,33 @@
             entra: (email, password) => auth.signInWithEmailAndPassword(email, password),
             recupera: (email) => { auth.languageCode = 'it'; return auth.sendPasswordResetEmail(email); },
             esci: () => auth.signOut(),
-            ascolta({ alleVoci, agliAbituali, alloStato, allErrore }) {
+            ascolta({ alleVoci, agliAbituali, agliElenchi, alleFisse, alloStato, allErrore }) {
                 segnalaErrore = allErrore;
                 const elenco = (foto) => foto.docs.map(d => ({ ...d.data(), id: d.id }));
                 const errore = (e) => allErrore(e.code);
+                const sospese = new Set(); // raccolte non ancora allineate con il server
+                const segna = (nome, si) => {
+                    if (si) sospese.add(nome); else sospese.delete(nome);
+                    alloStato({ inAttesa: sospese.size > 0 });
+                };
+                const erroreListe = (e) => {
+                    segna('fisse', false);
+                    allErrore(e.code === 'permission-denied' ? 'liste-chiuse' : e.code);
+                };
                 const smetti = [
                     raccolta('voci').onSnapshot({ includeMetadataChanges: true }, (foto) => {
-                        alloStato({ inAttesa: foto.metadata.fromCache || foto.metadata.hasPendingWrites });
+                        segna('voci', foto.metadata.fromCache || foto.metadata.hasPendingWrites);
                         // Senza rete, un telefono che non ha mai visto la lista non sa se è vuota davvero: si aspetta
                         if (!foto.metadata.fromCache || !foto.empty) ricorda.segna();
                         else if (!ricorda.vista()) return;
                         alleVoci(elenco(foto));
                     }, errore),
-                    raccolta('abituali').onSnapshot((foto) => agliAbituali(elenco(foto)), errore)
+                    raccolta('abituali').onSnapshot((foto) => agliAbituali(elenco(foto)), errore),
+                    raccolta('elenchi').onSnapshot((foto) => agliElenchi(elenco(foto)), erroreListe),
+                    raccolta('fisse').onSnapshot({ includeMetadataChanges: true }, (foto) => {
+                        segna('fisse', foto.metadata.fromCache || foto.metadata.hasPendingWrites);
+                        alleFisse(elenco(foto));
+                    }, erroreListe)
                 ];
                 return () => { segnalaErrore = () => {}; smetti.forEach(f => f()); };
             },
@@ -101,7 +119,11 @@
                 }
                 // Non si aspetta la risposta: senza rete arriverebbe solo al ritorno della connessione.
                 // 'not-found' = l'altro telefono ha tolto la voce nel frattempo: va bene così.
-                gruppo.commit().catch(e => { if (e.code !== 'not-found') segnalaErrore(e.code); });
+                const soloListe = modifiche.every(m => m.raccolta === 'elenchi' || m.raccolta === 'fisse');
+                gruppo.commit().catch(e => {
+                    if (e.code === 'permission-denied' && soloListe) segnalaErrore('liste-chiuse');
+                    else if (e.code !== 'not-found') segnalaErrore(e.code);
+                });
             }
         };
     }

@@ -17,7 +17,7 @@
     <header class="testata">
         <div class="interno">
             <div class="titoli">
-                <h1>Lista della spesa</h1>
+                <h1 id="titolo">Lista della spesa</h1>
                 <p id="stato" class="stato" role="status"></p>
             </div>
             <svg id="sacchetto" class="sacchetto" viewBox="0 0 120 116" aria-hidden="true"></svg>
@@ -41,6 +41,7 @@
         <p id="blocco" class="blocco" role="alert" hidden></p>
 
         <div id="lista" hidden>
+            <nav id="liste" class="liste" aria-label="Liste"></nav>
             <form id="aggiungi" class="aggiungi">
                 <label for="nuovo" class="nascosto">Prodotto da aggiungere</label>
                 <input id="nuovo" type="text" placeholder="Latte, pane, 2 mele…" autocomplete="off" enterkeyhint="done" maxlength="500">
@@ -50,7 +51,7 @@
             <div id="vuota" class="vuota" hidden>
                 <div id="figure-vuota" class="figure-vuota"></div>
                 <h2 id="titolo-vuota"></h2>
-                <p>Scrivi qui sopra cosa comprare: puoi mettere più prodotti separati da virgole.</p>
+                <p id="testo-vuota"></p>
             </div>
             <div id="corsie"></div>
             <section id="presi" class="presi" aria-labelledby="titolo-presi" hidden>
@@ -60,6 +61,7 @@
                 </div>
                 <ul id="voci-prese"></ul>
             </section>
+            <button type="button" id="gestisci" class="testuale gestisci" hidden>Rinomina o elimina questa lista</button>
         </div>
         <button type="button" id="esci" class="testuale esci" hidden>Esci dall’account</button>
     </main>
@@ -78,6 +80,21 @@
             <div class="riga-azioni">
                 <button type="button" id="m-annulla" class="testuale">Annulla</button>
                 <button type="button" id="m-togli" class="testuale pericolo">Togli dalla lista</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="finestra-lista" aria-labelledby="titolo-finestra-lista">
+        <form method="dialog">
+            <h2 id="titolo-finestra-lista"></h2>
+            <p id="spiega-lista" class="spiega">I prodotti restano sempre in lista: li spunti e la volta dopo ricominci da capo.</p>
+            <label for="l-nome">Nome della lista</label>
+            <input id="l-nome" type="text" maxlength="30" required autocomplete="off" placeholder="Palestra, farmacia…">
+            <p id="errore-lista" class="errore" role="alert"></p>
+            <button type="submit" id="l-salva" class="principale"></button>
+            <div class="riga-azioni">
+                <button type="button" id="l-annulla" class="testuale">Annulla</button>
+                <button type="button" id="l-elimina" class="testuale pericolo">Elimina la lista</button>
             </div>
         </form>
     </dialog>

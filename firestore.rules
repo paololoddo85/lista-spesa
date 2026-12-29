@@ -13,6 +13,13 @@ service cloud.firestore {
     match /liste/casa/abituali/{prodotto} {
       allow read, write: if diCasa();
     }
+    // Le altre liste (es. "Palestra") e i loro prodotti fissi
+    match /liste/casa/elenchi/{elenco} {
+      allow read, write: if diCasa();
+    }
+    match /liste/casa/fisse/{voce} {
+      allow read, write: if diCasa();
+    }
     // Tutto il resto è chiuso.
   }
 }

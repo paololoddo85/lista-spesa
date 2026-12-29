@@ -85,6 +85,52 @@ const foto = (p, nome) => p.screenshot({ path: path.join(FOTO, `${nome}.png`), f
         await aspetta(p, '#corsie .voce', 'Mele');
         await p.reload();
         await aspetta(p, '[data-reparto=altro] .voce', 'Latte intero');
+
+        // Lista fissa: i prodotti restano, si spuntano e si ricomincia
+        const crea = async (nome) => { await p.click('.nuova-lista'); await p.fill('#l-nome', nome); await p.click('#l-salva'); };
+        await crea('spesa');
+        await aspetta(p, '#errore-lista', 'c’è già');
+        await p.fill('#l-nome', 'Palestra');
+        await foto(p, 'nuova-lista');
+        await p.click('#l-salva');
+        await aspetta(p, 'h1', 'Palestra');
+        await aspetta(p, '#vuota', 'Lista ancora vuota');
+        await aggiungi(p, '2 banane, barrette, mele');
+        assert.strictEqual(await p.locator('#corsie .voce').count(), 3);
+        await p.click('.voce label:has-text("Banane")');
+        await p.click('.voce label:has-text("Barrette")');
+        await foto(p, 'palestra');
+        await p.click('#svuota');
+        await p.locator('#presi').waitFor({ state: 'hidden' });
+        assert.strictEqual(await p.locator('#corsie .voce').count(), 3);
+        await p.click('#avviso button'); // annulla
+        assert.strictEqual(await p.locator('#presi .voce').count(), 2);
+        await aggiungi(p, 'banane'); // torna da prendere e tiene la quantità
+        await aspetta(p, '#corsie .quantita', '2');
+        await p.click('[aria-label="Modifica Mele"]');
+        await p.fill('#m-nome', 'Integratori');
+        await p.click('#modifica [type=submit]');
+        await aspetta(p, '#corsie .voce', 'Integratori');
+        await p.click('#liste button:has-text("Spesa")');
+        await aspetta(p, '#corsie .voce', 'Mele'); // la spesa non è cambiata
+        assert.strictEqual(await p.locator('.voce', { hasText: 'Integratori' }).count(), 0);
+        await p.reload();
+        await p.click('#liste button:has-text("Palestra")');
+        await aspetta(p, '#corsie .voce', 'Integratori');
+        await p.click('#gestisci');
+        await p.fill('#l-nome', 'Sport');
+        await p.click('#l-salva');
+        await aspetta(p, 'h1', 'Sport');
+        await crea('Palestra'); // il vecchio nome è libero e la lista nuova parte vuota
+        await aspetta(p, '#vuota', 'Lista ancora vuota');
+        await p.click('#liste button:has-text("Sport")');
+        await p.click('#gestisci');
+        await p.click('#l-elimina');
+        await aspetta(p, 'h1', 'Lista della spesa');
+        assert.strictEqual(await p.locator('#liste button:has-text("Sport")').count(), 0);
+        await p.click('#avviso button');
+        await aspetta(p, 'h1', 'Sport');
+        assert.strictEqual(await p.locator('.voce').count(), 3);
         for (const width of [320, 360]) {
             await p.setViewportSize({ width, height: 700 });
             assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `scorrimento orizzontale a ${width}px`);
@@ -130,10 +176,13 @@ const foto = (p, nome) => p.screenshot({ path: path.join(FOTO, `${nome}.png`), f
             assert.ok(uid[chi]);
         }
         const regole = fs.readFileSync(path.join(RADICE, 'firestore.rules'), 'utf8').replace(/in \[.*?\]/, `in ['${uid.uno}', '${uid.due}']`);
-        const esito = await fetch(`http://${STORE}/emulator/v1/projects/demo-lista:securityRules`, {
-            method: 'PUT', body: JSON.stringify({ rules: { files: [{ name: 'firestore.rules', content: regole }] } })
-        });
-        assert.ok(esito.ok, await esito.text());
+        const pubblica = async (testo) => {
+            const esito = await fetch(`http://${STORE}/emulator/v1/projects/demo-lista:securityRules`, {
+                method: 'PUT', body: JSON.stringify({ rules: { files: [{ name: 'firestore.rules', content: testo }] } })
+            });
+            assert.ok(esito.ok, await esito.text());
+        };
+        await pubblica(regole);
 
         const entra = async (p, chi, password = 'prova123') => {
             await p.fill('#email', `${chi}@example.com`);
@@ -181,6 +230,35 @@ const foto = (p, nome) => p.screenshot({ path: path.join(FOTO, `${nome}.png`), f
         await a.locator('#presi').waitFor({ state: 'hidden', timeout: 15000 });
         await a.reload();
         await aspetta(a, '#vuota', 'Non manca niente'); // l'accesso resta valido
+
+        // Altre liste, su tutti e due i telefoni
+        await a.click('.nuova-lista');
+        await a.fill('#l-nome', 'Palestra');
+        await a.click('#l-salva');
+        await aspetta(a, 'h1', 'Palestra');
+        await aggiungi(a, 'banane, barrette');
+        await b.click('#liste button:has-text("Palestra")');
+        await b.click('.voce label:has-text("Banane")');
+        await aspetta(a, '#presi .voce', 'Banane');
+        await a.click('#svuota');
+        await b.locator('#presi').waitFor({ state: 'hidden' });
+        assert.strictEqual(await b.locator('#corsie .voce').count(), 2);
+        await a.click('#gestisci');
+        await a.click('#l-elimina');
+        await aspetta(b, '#avviso', 'appena stata eliminata');
+        await aspetta(b, 'h1', 'Lista della spesa');
+
+        // Regole pubblicate prima delle altre liste: la spesa va lo stesso
+        await pubblica(regole.replace(/match \/liste\/casa\/(elenchi|fisse)[^}]*\} \{[^}]*\}/g, ''));
+        const v = await telefono(COLLEGATO);
+        await entra(v, 'uno');
+        await aspetta(v, '#vuota', 'Non manca niente');
+        await v.waitForTimeout(1500);
+        await v.click('.nuova-lista');
+        await aspetta(v, '#avviso', 'regole di Firestore');
+        await aggiungi(v, 'sale');
+        await aspetta(a, '#corsie .voce', 'Sale');
+        await pubblica(regole);
 
         const x = await telefono(COLLEGATO);
         await entra(x, 'estraneo');

@@ -35,6 +35,8 @@ main, .testata > * { max-width: 36rem; margin-inline: auto; }
 .interno { display: flex; align-items: flex-end; justify-content: space-between; gap: .75rem; }
 .titoli { flex: 1; min-width: 0; align-self: center; padding-block: .5rem 1rem; }
 .testata h1 { font-size: 2.125rem; line-height: 1; text-wrap: balance; }
+.titoli { min-width: 0; }
+.titoli h1 { overflow-wrap: anywhere; }
 .stato { color: #CFE3DB; min-height: 1.4em; margin: .4rem 0 0; }
 .sacchetto { flex: none; display: block; width: 124px; height: 120px; }
 .esci { display: block; margin: 2rem auto 0; }
@@ -69,6 +71,14 @@ input, select { width: 100%; min-height: 48px; padding: 0 .75rem; background: #f
 .accesso h2, dialog h2 { font-size: 1.4rem; margin-bottom: .5rem; }
 .accesso label, dialog label { font-weight: 600; margin: .75rem 0 .25rem; }
 .accesso .principale, dialog .principale { margin-top: 1.25rem; width: 100%; }
+
+/* Le liste: quella aperta è piena, le altre sono solo contorno */
+.liste { display: flex; gap: .5rem; overflow-x: auto; padding: 1rem .75rem 0; scrollbar-width: none; }
+.liste button { flex: none; min-height: 44px; padding: 0 1rem; border: 1.5px solid var(--pino); border-radius: 10px; background: none; color: var(--pino); font-family: var(--cartello); font-weight: 700; font-size: 1.125rem; }
+.liste button[aria-pressed=true] { background: var(--pino); color: #fff; }
+.liste .nuova-lista { border-style: dashed; border-color: #7E968C; }
+.gestisci { display: block; margin: 1.5rem auto 0; }
+.spiega { color: var(--tenue); margin: 0; }
 
 .aggiungi { display: grid; grid-template-columns: 1fr auto; gap: .5rem; padding: 1rem .75rem .25rem; }
 .aggiungi input, .aggiungi .principale { min-height: 54px; }
