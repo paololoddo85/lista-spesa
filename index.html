@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Lista della spesa</title>
+    <meta name="description" content="La lista della spesa di casa, uguale su tutti e due i telefoni.">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0F4A3C">
+    <meta name="apple-mobile-web-app-title" content="Spesa">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icone/icona-192.png">
+    <link rel="apple-touch-icon" href="icone/apple-touch-icon.png">
+    <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+    <header class="testata">
+        <div class="riga-titolo">
+            <h1>Lista della spesa</h1>
+            <button type="button" id="esci" class="esci" hidden>Esci</button>
+        </div>
+        <p id="stato" class="stato" role="status"></p>
+    </header>
+
+    <main>
+        <p id="attesa" class="attesa">Apro la lista…</p>
+
+        <form id="accesso" class="accesso" hidden>
+            <h2>Entra nella lista di casa</h2>
+            <label for="email">Email</label>
+            <input id="email" type="email" autocomplete="username" required>
+            <label for="password">Password</label>
+            <input id="password" type="password" autocomplete="current-password" required>
+            <p id="errore-accesso" class="errore" role="alert"></p>
+            <button type="submit" class="principale">Entra</button>
+            <button type="button" id="recupera" class="testuale">Password dimenticata</button>
+        </form>
+
+        <p id="blocco" class="blocco" role="alert" hidden></p>
+
+        <div id="lista" hidden>
+            <form id="aggiungi" class="aggiungi">
+                <label for="nuovo" class="nascosto">Prodotto da aggiungere</label>
+                <input id="nuovo" type="text" placeholder="Latte, pane, 2 mele…" autocomplete="off" enterkeyhint="done" maxlength="500">
+                <button type="submit" class="principale">Aggiungi</button>
+                <div id="suggeriti" class="suggeriti" role="group" aria-label="Prodotti che comprate spesso"></div>
+            </form>
+            <p id="vuota" class="vuota" hidden>Non manca niente. Scrivi qui sopra cosa comprare: puoi mettere più prodotti separati da virgole.</p>
+            <div id="corsie"></div>
+            <section id="presi" class="presi" aria-labelledby="titolo-presi" hidden>
+                <div class="riga-presi">
+                    <h2 id="titolo-presi">Già presi</h2>
+                    <button type="button" id="svuota" class="testuale">Svuota i presi</button>
+                </div>
+                <ul id="voci-prese"></ul>
+            </section>
+        </div>
+    </main>
+
+    <dialog id="modifica" aria-labelledby="titolo-modifica">
+        <form method="dialog">
+            <h2 id="titolo-modifica">Modifica prodotto</h2>
+            <label for="m-nome">Nome</label>
+            <input id="m-nome" type="text" maxlength="60" required autocomplete="off">
+            <label for="m-quantita">Quantità</label>
+            <input id="m-quantita" type="text" maxlength="20" placeholder="2, 500 g, 1 pacco…" autocomplete="off">
+            <label for="m-reparto">Reparto</label>
+            <select id="m-reparto"></select>
+            <p id="errore-modifica" class="errore" role="alert"></p>
+            <button type="submit" class="principale">Salva</button>
+            <div class="riga-azioni">
+                <button type="button" id="m-annulla" class="testuale">Annulla</button>
+                <button type="button" id="m-togli" class="testuale pericolo">Togli dalla lista</button>
+            </div>
+        </form>
+    </dialog>
+
+    <div id="avviso" class="avviso" role="status" hidden><span></span><button type="button"></button></div>
+    <button type="button" id="aggiorna" class="aggiorna" hidden>Versione nuova pronta: tocca per aggiornare</button>
+
+    <script src="config.js"></script>
+    <script src="vendor/firebase-app-compat.js"></script>
+    <script src="vendor/firebase-auth-compat.js"></script>
+    <script src="vendor/firebase-firestore-compat.js"></script>
+    <script src="reparti.js"></script>
+    <script src="logica.js"></script>
+    <script src="deposito.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

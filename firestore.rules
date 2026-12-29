@@ -1,0 +1,18 @@
+rules_version = '2';
+
+// Da incollare in Firebase: Firestore Database → Regole → Pubblica.
+// Al posto di UID_1 e UID_2 metti i due "UID utente" che trovi in Authentication → Users.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function diCasa() {
+      return request.auth != null && request.auth.uid in ['UID_1', 'UID_2'];
+    }
+    match /liste/casa/voci/{voce} {
+      allow read, write: if diCasa();
+    }
+    match /liste/casa/abituali/{prodotto} {
+      allow read, write: if diCasa();
+    }
+    // Tutto il resto è chiuso.
+  }
+}

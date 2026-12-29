@@ -1,0 +1,103 @@
+/*
+ * Idea: i cartelli appesi sopra le corsie del supermercato. Ogni reparto ha il suo colore,
+ * e il cartello resta in vista mentre si scorrono i suoi prodotti. Tutto il resto è tranquillo.
+ */
+@font-face { font-family: 'Barlow'; font-weight: 400; font-display: swap; src: url('font/barlow-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 600; font-display: swap; src: url('font/barlow-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Semi Condensed'; font-weight: 700; font-display: swap; src: url('font/barlow-semi-condensed-latin-700-normal.woff2') format('woff2'); }
+
+:root {
+    --pino: #0F4A3C;
+    --inchiostro: #12302A;
+    --tenue: #52695F;
+    --fondo: #E8F0EC;
+    --scaffale: #FFFFFF;
+    --filo: #C9D8D1;
+    --offerta: #FFD21F;
+    --allarme: #B3261E;
+    --cartello: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
+    color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--fondo); color: var(--inchiostro); font: 400 1.0625rem/1.4 'Barlow', system-ui, sans-serif; padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+h1, h2 { font-family: var(--cartello); font-weight: 700; line-height: 1.15; margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid #1769D1; outline-offset: 2px; }
+.nascosto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+main, .testata > * { max-width: 36rem; margin-inline: auto; }
+
+.testata { background: var(--pino); color: #fff; padding: calc(.9rem + env(safe-area-inset-top)) 1rem .8rem; }
+.riga-titolo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.testata h1 { font-size: 1.75rem; }
+.esci { background: none; border: 0; min-height: 44px; padding: 0 .25rem; text-decoration: underline; text-underline-offset: .2em; }
+.testata :focus-visible { outline-color: var(--offerta); }
+.stato { font-size: .9375rem; color: #CFE3DB; min-height: 1.4em; margin-block: 0; }
+
+.attesa, .vuota, .blocco { padding: 1.5rem 1rem; margin: 0; }
+.vuota { color: var(--tenue); max-width: 30rem; }
+.blocco { font-weight: 600; }
+
+input, select { width: 100%; min-height: 48px; padding: 0 .75rem; background: #fff; border: 1.5px solid #7E968C; border-radius: 6px; }
+.principale { min-height: 48px; padding: 0 1.1rem; border: 0; border-radius: 6px; background: var(--offerta); color: var(--inchiostro); font-weight: 600; }
+.principale:disabled { opacity: .6; }
+.testuale { min-height: 44px; padding: 0 .25rem; background: none; border: 0; font-weight: 600; color: var(--pino); text-decoration: underline; text-underline-offset: .2em; }
+.pericolo { color: var(--allarme); }
+.errore { color: var(--allarme); font-weight: 600; margin: .5rem 0 0; }
+.errore:empty { display: none; }
+
+.accesso { padding: 1.5rem 1rem; display: grid; }
+.accesso h2, dialog h2 { font-size: 1.4rem; margin-bottom: .5rem; }
+.accesso label, dialog label { font-weight: 600; margin: .75rem 0 .25rem; }
+.accesso .principale, dialog .principale { margin-top: 1.25rem; width: 100%; }
+
+.aggiungi { display: grid; grid-template-columns: 1fr auto; gap: .5rem; padding: .9rem 1rem; }
+.suggeriti { grid-column: 1 / -1; display: flex; gap: .5rem; overflow-x: auto; margin-inline: -1rem; padding: .25rem 1rem .5rem; scrollbar-width: none; }
+.suggeriti:empty { display: none; }
+.suggeriti button { flex: none; min-height: 44px; padding: 0 .9rem; border: 1.5px dashed #7E968C; border-radius: 6px; background: none; }
+
+/* Il cartello della corsia */
+.corsia { margin-bottom: 1rem; --colore: #52606B; }
+.corsia h2 { position: sticky; top: 0; z-index: 1; background: var(--colore); color: #fff; font-size: 1.3rem; padding: .45rem 1rem .5rem; }
+.corsia[data-reparto=frutta] { --colore: #2F7D32; }
+.corsia[data-reparto=pane] { --colore: #96591A; }
+.corsia[data-reparto=carne] { --colore: #B5303B; }
+.corsia[data-reparto=frigo] { --colore: #1B6FA8; }
+.corsia[data-reparto=dispensa] { --colore: #B04A0E; }
+.corsia[data-reparto=colazione] { --colore: #7A4A3A; }
+.corsia[data-reparto=surgelati] { --colore: #0B7A87; }
+.corsia[data-reparto=bevande] { --colore: #6B3FA0; }
+.corsia[data-reparto=casa] { --colore: #34549C; }
+.corsia[data-reparto=igiene] { --colore: #A8326F; }
+.corsia[data-reparto=animali] { --colore: #5E6B1C; }
+
+ul { list-style: none; margin: 0; padding: 0; background: var(--scaffale); }
+.voce { display: flex; align-items: stretch; border-bottom: 1px solid var(--filo); }
+.voce label { flex: 1; min-width: 0; display: flex; align-items: center; gap: .8rem; min-height: 54px; padding: .4rem 0 .4rem 1rem; cursor: pointer; }
+.voce input { flex: none; appearance: none; width: 28px; height: 28px; min-height: 0; padding: 0; margin: 0; border: 2px solid #5E776D; border-radius: 6px; display: grid; place-content: center; }
+.voce input:checked { background: var(--pino); border-color: var(--pino); }
+.voce input:checked::after { content: ''; width: 7px; height: 14px; border: solid #fff; border-width: 0 3px 3px 0; transform: translateY(-2px) rotate(45deg); }
+.voce .nome { flex: 1; min-width: 0; font-weight: 600; font-size: 1.125rem; overflow-wrap: anywhere; }
+.voce .quantita { flex: none; max-width: 40%; overflow-wrap: anywhere; font-family: var(--cartello); font-weight: 700; background: var(--offerta); padding: .1rem .5rem; border-radius: 3px; }
+.voce button { flex: none; width: 52px; background: none; border: 0; color: var(--tenue); display: grid; place-items: center; }
+
+.presi { margin-top: 2rem; }
+.riga-presi { display: flex; justify-content: space-between; align-items: center; padding: 0 1rem .25rem; }
+.presi h2 { font-size: 1.2rem; }
+.presi ul { background: none; border-top: 1px solid var(--filo); }
+.presi .nome { font-weight: 400; color: var(--tenue); text-decoration: line-through; }
+.presi .quantita { background: none; color: var(--tenue); }
+
+dialog { width: min(100% - 2rem, 26rem); border: 0; border-radius: 10px; padding: 1.25rem; color: inherit; background: var(--fondo); }
+dialog::backdrop { background: rgb(10 35 28 / .6); }
+dialog form { display: grid; }
+.riga-azioni { display: flex; justify-content: space-between; margin-top: .5rem; }
+
+.avviso { position: fixed; z-index: 3; left: 1rem; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); max-width: 34rem; margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; background: var(--inchiostro); color: #fff; padding: .4rem 1rem; min-height: 52px; border-radius: 6px; }
+.avviso button { flex: none; min-height: 44px; background: none; border: 0; color: var(--offerta); font-weight: 600; }
+.aggiorna { position: fixed; z-index: 4; left: 0; right: 0; top: 0; width: 100%; padding: calc(.6rem + env(safe-area-inset-top)) 1rem .6rem; min-height: 48px; border: 0; background: var(--offerta); font-weight: 600; }
+
+@media (min-width: 38rem) { .corsia h2 { border-radius: 6px 6px 0 0; } }
